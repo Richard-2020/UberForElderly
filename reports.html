@@ -1,0 +1,2037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Savvy Rides - Reports</title>
+    <style>
+        :root {
+            --primary-color: #4a6fa5;
+            --secondary-color: #6789b5;
+            --accent-color: #ff9f43;
+            --light-color: #f5f6fa;
+            --dark-color: #2c3e50;
+            --success-color: #4caf50;
+            --warning-color: #ff9800;
+            --danger-color: #f44336;
+            --shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            --border-radius: 8px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f6fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .logo i {
+            font-size: 2rem;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+
+        nav ul li {
+            margin-left: 20px;
+        }
+
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        nav ul li a:hover {
+            color: var(--accent-color);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-info img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        main {
+            padding: 1.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 1.5rem;
+        }
+
+        .sidebar {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+        }
+
+        .sidebar h3 {
+            margin-bottom: 1rem;
+            color: var(--dark-color);
+            border-bottom: 1px solid #eee;
+            padding-bottom: 0.5rem;
+        }
+
+        .sidebar ul {
+            list-style: none;
+        }
+
+        .sidebar ul li {
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar ul li a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--dark-color);
+            text-decoration: none;
+            padding: 0.5rem;
+            border-radius: var(--border-radius);
+            transition: background-color 0.3s;
+        }
+
+        .sidebar ul li a:hover,
+        .sidebar ul li a.active {
+            background-color: var(--light-color);
+            color: var(--primary-color);
+        }
+
+        .content {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+        }
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .content-header h2 {
+            color: var(--dark-color);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .update-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--dark-color);
+        }
+
+        .update-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--success-color);
+            transition: all 0.3s ease;
+        }
+
+        .update-indicator.updating {
+            background-color: var(--warning-color);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        /* New Ride Notification */
+        .new-ride-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: var(--success-color);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            z-index: 1000;
+            animation: slideInRight 0.3s ease-out;
+        }
+
+        .new-ride-notification i {
+            font-size: 1.2rem;
+        }
+
+        .notification-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            margin-left: 0.5rem;
+        }
+
+        .notification-close:hover {
+            opacity: 0.8;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Export Success Notification */
+        .export-success-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: var(--success-color);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            z-index: 1000;
+            animation: slideInRight 0.3s ease-out;
+        }
+
+        .export-success-notification i {
+            font-size: 1.2rem;
+        }
+
+        .export-success-notification .notification-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            margin-left: 0.5rem;
+        }
+
+        .export-success-notification .notification-close:hover {
+            opacity: 0.8;
+        }
+
+        /* Export Error Notification */
+        .export-error-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: var(--danger-color);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            z-index: 1000;
+            animation: slideInRight 0.3s ease-out;
+        }
+
+        .export-error-notification i {
+            font-size: 1.2rem;
+        }
+
+        .export-error-notification .notification-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            margin-left: 0.5rem;
+        }
+
+        .export-error-notification .notification-close:hover {
+            opacity: 0.8;
+        }
+
+        .report-filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            background-color: var(--light-color);
+            padding: 1rem;
+            border-radius: var(--border-radius);
+        }
+
+        .filter-group {
+            flex: 1;
+        }
+
+        .filter-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--dark-color);
+        }
+
+        .filter-control {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+        }
+
+        .filter-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(74, 111, 165, 0.2);
+        }
+
+        .report-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .report-cards.secondary {
+            margin-top: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .report-cards.secondary .report-card {
+            border-top-color: var(--secondary-color);
+        }
+
+        .summary-section {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .summary-section h3 {
+            color: var(--dark-color);
+            margin-bottom: 1rem;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 0.5rem;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            background-color: var(--light-color);
+            border-radius: var(--border-radius);
+        }
+
+        .summary-label {
+            font-weight: 500;
+            color: var(--dark-color);
+        }
+
+        .summary-value {
+            font-weight: bold;
+            color: var(--primary-color);
+            font-size: 1.1rem;
+        }
+
+        .report-card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            border-top: 4px solid var(--primary-color);
+        }
+
+        .report-card h3 {
+            color: var(--dark-color);
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .report-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .report-change {
+            font-size: 0.9rem;
+            color: var(--success-color);
+        }
+
+        .report-change.negative {
+            color: var(--danger-color);
+        }
+
+        .chart-container {
+            height: 250px;
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .chart-placeholder {
+            width: 100%;
+            height: 100%;
+            background-color: var(--light-color);
+            border-radius: var(--border-radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--dark-color);
+            font-weight: 500;
+        }
+
+        .report-tables {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        .report-section {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+        }
+
+        .report-section h3 {
+            color: var(--dark-color);
+            margin-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 0.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background-color: var(--light-color);
+            color: var(--dark-color);
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background-color: rgba(0, 0, 0, 0.01);
+        }
+
+        .status {
+            padding: 0.25rem 0.5rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .status.completed {
+            background-color: #e8f5e9;
+            color: #4caf50;
+        }
+
+        .status.cancelled {
+            background-color: #ffebee;
+            color: #f44336;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: var(--border-radius);
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            text-decoration: none;
+            transition: background-color 0.3s;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .btn-secondary {
+            background-color: var(--light-color);
+            color: var(--dark-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: #e0e0e0;
+        }
+
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #43a047;
+        }
+
+        .btn-warning {
+            background-color: var(--warning-color);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background-color: #fb8c00;
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #e53935;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .export-options {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            justify-content: center;
+        }
+
+        .export-options .btn {
+            min-width: 120px;
+            transition: all 0.3s ease;
+        }
+
+        .export-options .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .export-options .btn.exporting {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        .export-options .btn.exporting::after {
+            content: '';
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid transparent;
+            border-top: 2px solid currentColor;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 0.5rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Export Progress Bar */
+        .export-progress {
+            margin-top: 1rem;
+            padding: 1rem;
+            background-color: var(--light-color);
+            border-radius: var(--border-radius);
+            border: 1px solid #ddd;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--dark-color);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--primary-color);
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 4px;
+        }
+
+        .progress-fill.complete {
+            background-color: var(--success-color);
+        }
+
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: auto;
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            width: 90%;
+            max-width: 800px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 0.5rem;
+        }
+
+        .modal-header h3 {
+            color: var(--dark-color);
+        }
+
+        .close {
+            color: #aaa;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: var(--dark-color);
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 1rem;
+            }
+
+            .logo {
+                font-size: 1.2rem;
+            }
+
+            nav ul {
+                flex-direction: column;
+                gap: 10px;
+                margin-top: 10px;
+            }
+
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            .content-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .header-actions {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+
+            .report-filters {
+                flex-direction: column;
+            }
+
+            .report-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .report-cards.secondary {
+                grid-template-columns: 1fr;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                display: block;
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+
+            .modal-content {
+                width: 95%;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Export Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <i class="fas fa-car"></i>
+            <span>Tech Savvy Rides</span>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="index.html">Dashboard</a></li>
+                <li><a href="rides.html">Ride Requests</a></li>
+                <li><a href="schedule.html">Schedule</a></li>
+                <li><a href="reports.html" class="active">Reports</a></li>
+            </ul>
+        </nav>
+        <div class="user-info">
+            <span>Admin</span>
+            <img src="personLogo.jpg" alt="User Avatar">
+            <a href="login.html" style="color: white; text-decoration: none; margin-left: 10px; font-size: 0.9rem;">Logout</a>
+        </div>
+    </header>
+
+    <main>
+        <div class="dashboard">
+            <aside class="sidebar">
+                <h3>Navigation</h3>
+                <ul>
+                    <li><a href="index.html"><i class="fas fa-home"></i> Dashboard</a></li>
+                    <li><a href="rides.html"><i class="fas fa-car"></i> Ride Requests</a></li>
+                    <li><a href="schedule.html"><i class="fas fa-calendar"></i> Schedule</a></li>
+                    <li><a href="clients.html"><i class="fas fa-users"></i> Clients</a></li>
+                    <li><a href="drivers.html"><i class="fas fa-id-card"></i> Drivers</a></li>
+                    <li><a href="reports.html" class="active"><i class="fas fa-chart-bar"></i> Reports</a></li>
+                    <li><a href="settings.html"><i class="fas fa-cog"></i> Settings</a></li>
+                </ul>
+                <h3>Quick Actions</h3>
+                <ul>
+                    <li><a href="#" id="generate-report-btn"><i class="fas fa-file-alt"></i> Generate Report</a></li>
+                    <li><a href="#"><i class="fas fa-print"></i> Print Reports</a></li>
+                    <li><a href="#"><i class="fas fa-file-export"></i> Export Data</a></li>
+                </ul>
+            </aside>
+
+            <section class="content">
+                <div class="content-header">
+                    <h2>Reports & Analytics</h2>
+                    <div class="header-actions">
+                        <div class="update-status">
+                            <span id="last-update">Last updated: Just now</span>
+                            <div class="update-indicator" id="update-indicator"></div>
+                        </div>
+                        <button class="btn btn-secondary" id="refresh-reports-btn"><i class="fas fa-sync-alt"></i> Refresh</button>
+                        <button class="btn btn-primary" id="custom-report-btn"><i class="fas fa-plus"></i> Custom Report</button>
+                    </div>
+                </div>
+
+                <div class="report-filters">
+                    <div class="filter-group">
+                        <label for="report-period">Period</label>
+                        <select id="report-period" class="filter-control">
+                            <option value="last-week">Last Week</option>
+                            <option value="last-month" selected>Last Month</option>
+                            <option value="last-quarter">Last Quarter</option>
+                            <option value="last-year">Last Year</option>
+                            <option value="custom">Custom Range</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="report-type">Report Type</label>
+                        <select id="report-type" class="filter-control">
+                            <option value="summary">Summary Report</option>
+                            <option value="rides">Ride Analysis</option>
+                            <option value="clients">Client Activity</option>
+                            <option value="drivers">Driver Performance</option>
+                            <option value="financial">Financial Report</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="report-client">Client</label>
+                        <select id="report-client" class="filter-control">
+                            <option value="all">All Clients</option>
+                            <option value="1">Margaret Johnson</option>
+                            <option value="2">Robert Smith</option>
+                            <option value="3">Eleanor Davis</option>
+                            <option value="4">James Wilson</option>
+                            <option value="5">Emma Thompson</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="report-driver">Driver</label>
+                        <select id="report-driver" class="filter-control">
+                            <option value="all">All Drivers</option>
+                            <option value="1">Michael Brown</option>
+                            <option value="2">Sarah Jones</option>
+                            <option value="3">John Williams</option>
+                            <option value="4">Lisa Garcia</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="report-cards">
+                    <div class="report-card">
+                        <h3>Total Rides</h3>
+                        <div class="report-value">5</div>
+                        <div class="report-change">↑ 15% from last month</div>
+                    </div>
+                    <div class="report-card">
+                        <h3>Completed Rides</h3>
+                        <div class="report-value">0</div>
+                        <div class="report-change">No completed rides yet</div>
+                    </div>
+                    <div class="report-card">
+                        <h3>Pending Rides</h3>
+                        <div class="report-value">2</div>
+                        <div class="report-change">↑ 20% from last month</div>
+                    </div>
+                    <div class="report-card">
+                        <h3>Assigned Rides</h3>
+                        <div class="report-value">3</div>
+                        <div class="report-change">↑ 12% from last month</div>
+                    </div>
+                    <div class="report-card">
+                        <h3>Cancelled Rides</h3>
+                        <div class="report-value">0</div>
+                        <div class="report-change">No cancellations</div>
+                    </div>
+                    <div class="report-card">
+                        <h3>On-Time Rate</h3>
+                        <div class="report-value">100%</div>
+                        <div class="report-change">Perfect on-time performance</div>
+                    </div>
+                </div>
+
+                <div class="report-cards secondary">
+                    <div class="report-card">
+                        <h3>Total Drivers</h3>
+                        <div class="report-value">5</div>
+                        <div class="report-change">↑ 14% from last month</div>
+                    </div>
+                    <div class="report-card">
+                        <h3>Active Drivers</h3>
+                        <div class="report-value">4</div>
+                        <div class="report-change">↑ 20% from last month</div>
+                    </div>
+                    <div class="report-card">
+                        <h3>On-Duty Drivers</h3>
+                        <div class="report-value">3</div>
+                        <div class="report-change">↑ 33% from last month</div>
+                    </div>
+                    <div class="report-card">
+                        <h3>Total Clients</h3>
+                        <div class="report-value">5</div>
+                        <div class="report-change">↑ 25% from last month</div>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <div class="chart-placeholder">
+                        <i class="fas fa-chart-line" style="font-size: 2rem; margin-right: 1rem;"></i>
+                        Ride Activity Chart (Would display actual data)
+                    </div>
+                </div>
+
+                <div class="summary-section">
+                    <h3>Monthly Summary</h3>
+                    <div class="summary-grid">
+                        <div class="summary-item">
+                            <span class="summary-label">Total Rides:</span>
+                            <span class="summary-value">5</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Pending Rides:</span>
+                            <span class="summary-value">2</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Assigned Rides:</span>
+                            <span class="summary-value">3</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Completed Rides:</span>
+                            <span class="summary-value">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="report-tables">
+                    <div class="report-section">
+                        <h3>Recent Ride Activity</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Client</th>
+                                    <th>Pickup Location</th>
+                                    <th>Destination</th>
+                                    <th>Driver</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>03/25/2025</td>
+                                    <td>Margaret Johnson</td>
+                                    <td>123 Oak St</td>
+                                    <td>Medical Center</td>
+                                    <td>Michael Brown</td>
+                                    <td><span class="status completed">Completed</span></td>
+                                </tr>
+                                <tr>
+                                    <td>03/25/2025</td>
+                                    <td>Robert Smith</td>
+                                    <td>456 Pine Ave</td>
+                                    <td>Community Center</td>
+                                    <td>Sarah Jones</td>
+                                    <td><span class="status completed">Completed</span></td>
+                                </tr>
+                                <tr>
+                                    <td>03/26/2025</td>
+                                    <td>Eleanor Davis</td>
+                                    <td>789 Maple Dr</td>
+                                    <td>Grocery Store</td>
+                                    <td>John Williams</td>
+                                    <td><span class="status completed">Completed</span></td>
+                                </tr>
+                                <tr>
+                                    <td>03/26/2025</td>
+                                    <td>James Wilson</td>
+                                    <td>101 Elm St</td>
+                                    <td>Senior Center</td>
+                                    <td>Lisa Garcia</td>
+                                    <td><span class="status completed">Completed</span></td>
+                                </tr>
+                                <tr>
+                                    <td>03/27/2025</td>
+                                    <td>Emma Thompson</td>
+                                    <td>202 Cedar Ln</td>
+                                    <td>Pharmacy</td>
+                                    <td>Michael Brown</td>
+                                    <td><span class="status cancelled">Cancelled</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="report-section">
+                        <h3>Top Clients</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Client</th>
+                                    <th>Total Rides</th>
+                                    <th>Completed</th>
+                                    <th>Cancelled</th>
+                                    <th>Last Ride</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Margaret Johnson</td>
+                                    <td>42</td>
+                                    <td>40</td>
+                                    <td>2</td>
+                                    <td>03/25/2025</td>
+                                </tr>
+                                <tr>
+                                    <td>Robert Smith</td>
+                                    <td>38</td>
+                                    <td>36</td>
+                                    <td>2</td>
+                                    <td>03/25/2025</td>
+                                </tr>
+                                <tr>
+                                    <td>Eleanor Davis</td>
+                                    <td>35</td>
+                                    <td>33</td>
+                                    <td>2</td>
+                                    <td>03/26/2025</td>
+                                </tr>
+                                <tr>
+                                    <td>James Wilson</td>
+                                    <td>28</td>
+                                    <td>26</td>
+                                    <td>2</td>
+                                    <td>03/26/2025</td>
+                                </tr>
+                                <tr>
+                                    <td>Emma Thompson</td>
+                                    <td>25</td>
+                                    <td>23</td>
+                                    <td>2</td>
+                                    <td>03/27/2025</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="export-options">
+                    <button class="btn btn-secondary" data-export="pdf"><i class="fas fa-file-pdf"></i> PDF</button>
+                    <button class="btn btn-secondary" data-export="excel"><i class="fas fa-file-excel"></i> Excel</button>
+                    <button class="btn btn-secondary" data-export="csv"><i class="fas fa-file-csv"></i> CSV</button>
+                    <button class="btn btn-primary" onclick="window.print()"><i class="fas fa-print"></i> Print</button>
+                </div>
+
+                <!-- Export Progress Bar -->
+                <div id="export-progress" class="export-progress" style="display: none;">
+                    <div class="progress-header">
+                        <span id="progress-text">Preparing export...</span>
+                        <span id="progress-percentage">0%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Custom Report Modal -->
+    <div id="custom-report-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Create Custom Report</h3>
+                <span class="close">&times;</span>
+            </div>
+            <form id="custom-report-form">
+                <div class="form-group">
+                    <label for="report-name">Report Name</label>
+                    <input type="text" id="report-name" class="form-control" placeholder="Monthly Ride Summary" required>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="start-date">Start Date</label>
+                        <input type="date" id="start-date" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="end-date">End Date</label>
+                        <input type="date" id="end-date" class="form-control" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Report Sections</label>
+                    <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                        <div>
+                            <input type="checkbox" id="summary-section" name="report-sections" value="summary" checked>
+                            <label for="summary-section">Summary Statistics</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="rides-section" name="report-sections" value="rides" checked>
+                            <label for="rides-section">Ride Activity</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="clients-section" name="report-sections" value="clients">
+                            <label for="clients-section">Client Activity</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="drivers-section" name="report-sections" value="drivers">
+                            <label for="drivers-section">Driver Performance</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="financial-section" name="report-sections" value="financial">
+                            <label for="financial-section">Financial Data</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="report-format">Format</label>
+                    <select id="report-format" class="form-control" required>
+                        <option value="pdf">PDF</option>
+                        <option value="excel">Excel</option>
+                        <option value="csv">CSV</option>
+                    </select>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary cancel-modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Generate Report</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // API Base URL
+        const API_BASE_URL = 'http://localhost:3001/api';
+        
+        // DOM Elements
+        const customReportBtn = document.getElementById('custom-report-btn');
+        const generateReportBtn = document.getElementById('generate-report-btn');
+        const customReportModal = document.getElementById('custom-report-modal');
+        const customReportForm = document.getElementById('custom-report-form');
+        const closeButtons = document.querySelectorAll('.close');
+        const cancelButtons = document.querySelectorAll('.cancel-modal');
+
+        // Data storage
+        let currentRides = [];
+        let currentClients = [];
+        let currentDrivers = [];
+        let reportUpdateInterval;
+
+        // Initialize reports page
+        document.addEventListener('DOMContentLoaded', function() {
+            loadReportData();
+            startAutoUpdate();
+            
+            // Pause updates when page is not visible to save resources
+            document.addEventListener('visibilitychange', function() {
+                if (document.hidden) {
+                    console.log('Page hidden, pausing auto-updates');
+                    stopAutoUpdate();
+                } else {
+                    console.log('Page visible, resuming auto-updates');
+                    startAutoUpdate();
+                    // Immediately update when page becomes visible
+                    loadReportData();
+                    updateLastUpdateTime();
+                }
+            });
+        });
+
+        // Event Listeners
+        customReportBtn.addEventListener('click', openCustomReportModal);
+        generateReportBtn.addEventListener('click', openCustomReportModal);
+        
+        // Add refresh button event listener
+        document.getElementById('refresh-reports-btn').addEventListener('click', async () => {
+            await loadReportData();
+            updateLastUpdateTime();
+        });
+
+        // Add export button event listeners
+        document.querySelector('.btn[data-export="pdf"]').addEventListener('click', exportToPDF);
+        document.querySelector('.btn[data-export="excel"]').addEventListener('click', exportToExcel);
+        document.querySelector('.btn[data-export="csv"]').addEventListener('click', exportToCSV);
+        
+        closeButtons.forEach(button => {
+            button.addEventListener('click', closeModals);
+        });
+        
+        cancelButtons.forEach(button => {
+            button.addEventListener('click', closeModals);
+        });
+        
+        customReportForm.addEventListener('submit', generateCustomReport);
+
+        // Window click event to close modals
+        window.addEventListener('click', (e) => {
+            if (e.target === customReportModal) {
+                closeModals();
+            }
+        });
+
+        // Core Update Functions
+        function updateReportCards(rides = currentRides) {
+            const totalRides = rides.length;
+            const pendingRides = rides.filter(ride => ride.status === 'pending').length;
+            const assignedRides = rides.filter(ride => ride.status === 'assigned').length;
+            const completedRides = rides.filter(ride => ride.status === 'completed').length;
+            const cancelledRides = rides.filter(ride => ride.status === 'cancelled').length;
+            
+            // Calculate on-time rate (assuming all rides are on time for now)
+            const onTimeRate = totalRides > 0 ? Math.round((totalRides - cancelledRides) / totalRides * 100) : 100;
+            
+            // Update primary report cards
+            document.querySelector('.report-card:nth-child(1) .report-value').textContent = totalRides;
+            document.querySelector('.report-card:nth-child(2) .report-value').textContent = completedRides;
+            document.querySelector('.report-card:nth-child(3) .report-value').textContent = pendingRides;
+            document.querySelector('.report-card:nth-child(4) .report-value').textContent = assignedRides;
+            document.querySelector('.report-card:nth-child(5) .report-value').textContent = cancelledRides;
+            document.querySelector('.report-card:nth-child(6) .report-value').textContent = onTimeRate + '%';
+            
+            // Update secondary report cards
+            const activeDrivers = currentDrivers.filter(driver => driver.status === 'active').length;
+            const onDutyDrivers = currentDrivers.filter(driver => driver.status === 'on-duty').length;
+            
+            document.querySelector('.report-cards.secondary .report-card:nth-child(1) .report-value').textContent = currentDrivers.length;
+            document.querySelector('.report-cards.secondary .report-card:nth-child(2) .report-value').textContent = activeDrivers;
+            document.querySelector('.report-cards.secondary .report-card:nth-child(3) .report-value').textContent = onDutyDrivers;
+            document.querySelector('.report-cards.secondary .report-card:nth-child(4) .report-value').textContent = currentClients.length;
+        }
+
+        function updateSummarySection(rides = currentRides) {
+            const totalRides = rides.length;
+            const completedRides = rides.filter(ride => ride.status === 'completed').length;
+            const cancelledRides = rides.filter(ride => ride.status === 'cancelled').length;
+            const onDutyDrivers = currentDrivers.filter(driver => driver.status === 'on-duty').length;
+            
+            const completionRate = totalRides > 0 ? Math.round(completedRides / totalRides * 100) : 0;
+            const cancellationRate = totalRides > 0 ? Math.round(cancelledRides / totalRides * 100) : 0;
+            const driverUtilization = currentDrivers.length > 0 ? Math.round(onDutyDrivers / currentDrivers.length * 100) : 0;
+            
+            document.querySelector('.summary-item:nth-child(1) .summary-value').textContent = totalRides;
+            document.querySelector('.summary-item:nth-child(2) .summary-value').textContent = completionRate + '%';
+            document.querySelector('.summary-item:nth-child(3) .summary-value').textContent = cancellationRate + '%';
+            document.querySelector('.summary-item:nth-child(4) .summary-value').textContent = driverUtilization + '%';
+        }
+
+        function updateRecentRideActivity(rides = currentRides) {
+            // This would update the recent ride activity table if it exists
+            // For now, we'll just log the update
+            console.log('Recent ride activity updated with', rides.length, 'rides');
+        }
+
+        // Filtering Functions
+        function filterRidesByCriteria(rides, period, client, driver) {
+            let filteredRides = [...rides];
+            
+            // Filter by period
+            if (period && period !== 'all') {
+                const now = new Date();
+                const periodStart = getPeriodStartDate(period);
+                
+                filteredRides = filteredRides.filter(ride => {
+                    const rideDate = new Date(ride.createdAt);
+                    return rideDate >= periodStart && rideDate <= now;
+                });
+            }
+            
+            // Filter by client
+            if (client && client !== 'all') {
+                const selectedClient = currentClients.find(c => c._id === client);
+                if (selectedClient) {
+                    const clientName = `${selectedClient.firstName} ${selectedClient.lastName}`;
+                    filteredRides = filteredRides.filter(ride => ride.client === clientName);
+                }
+            }
+            
+            // Filter by driver
+            if (driver && driver !== 'all') {
+                const selectedDriver = currentDrivers.find(d => d._id === driver);
+                if (selectedDriver) {
+                    const driverName = `${selectedDriver.firstName} ${selectedDriver.lastName}`;
+                    filteredRides = filteredRides.filter(ride => ride.assignedDriver === driverName);
+                }
+            }
+            
+            return filteredRides;
+        }
+
+        function getPeriodStartDate(period) {
+            const now = new Date();
+            switch (period) {
+                case 'last-week':
+                    return new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+                case 'last-month':
+                    return new Date(now.getFullYear(), now.getMonth() - 1, now.getDate());
+                case 'last-quarter':
+                    return new Date(now.getFullYear(), now.getMonth() - 3, now.getDate());
+                case 'last-year':
+                    return new Date(now.getFullYear() - 1, now.getMonth(), now.getDate());
+                default:
+                    return new Date(0); // Beginning of time
+            }
+        }
+
+        // Functions
+        function openCustomReportModal() {
+            customReportModal.style.display = 'flex';
+            // Set default dates (last month)
+            const today = new Date();
+            const endDate = new Date(today.getFullYear(), today.getMonth(), 0);
+            const startDate = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+            
+            document.getElementById('start-date').valueAsDate = startDate;
+            document.getElementById('end-date').valueAsDate = endDate;
+        }
+
+        function closeModals() {
+            customReportModal.style.display = 'none';
+        }
+
+        function generateCustomReport(e) {
+            e.preventDefault();
+            
+            const reportName = document.getElementById('report-name').value;
+            const startDate = document.getElementById('start-date').value;
+            const endDate = document.getElementById('start-date').value;
+            const format = document.getElementById('report-format').value;
+            
+            const sections = [];
+            document.querySelectorAll('input[name="report-sections"]:checked').forEach(checkbox => {
+                sections.push(checkbox.value);
+            });
+            
+            // Generate report based on format
+            switch (format) {
+                case 'pdf':
+                    exportToPDF(reportName, startDate, endDate, sections);
+                    break;
+                case 'excel':
+                    exportToExcel(reportName, startDate, endDate, sections);
+                    break;
+                case 'csv':
+                    exportToCSV(reportName, startDate, endDate, sections);
+                    break;
+            }
+            
+            // Reset form and close modal
+            customReportForm.reset();
+            closeModals();
+        }
+
+        // Export Functions
+        function exportToPDF(customName = null, startDate = null, endDate = null, sections = null) {
+            const button = document.querySelector('[data-export="pdf"]');
+            button.classList.add('exporting');
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
+            
+            showExportProgress();
+            
+            // Check if data is available
+            if (!currentRides || !currentDrivers || !currentClients) {
+                throw new Error('Data not available. Please refresh the page and try again.');
+            }
+            
+            try {
+                if (!window.jspdf || !window.jspdf.jsPDF) {
+                    throw new Error('PDF library not loaded. Please refresh the page and try again.');
+                }
+                const jsPDF = window.jspdf.jsPDF;
+                const doc = new jsPDF();
+                
+                updateProgress(10, 'Setting up PDF document...');
+                
+                // Set title
+                const title = (customName && typeof customName === 'string') ? customName : 'Tech Savvy Rides Report';
+                doc.setFontSize(20);
+                doc.text(title, 20, 20);
+                
+                // Add timestamp
+                doc.setFontSize(12);
+                doc.text(`Generated: ${new Date().toLocaleString()}`, 20, 30);
+                
+                // Add date range if provided
+                if (startDate && endDate) {
+                    doc.text(`Period: ${startDate} to ${endDate}`, 20, 40);
+                }
+                
+                updateProgress(20, 'Adding summary statistics...');
+                
+                let yPosition = 50;
+                
+                // Summary Statistics
+                if (!sections || sections.includes('summary')) {
+                    doc.setFontSize(16);
+                    doc.text('Summary Statistics', 20, yPosition);
+                    yPosition += 10;
+                    
+                    const summaryData = [
+                        ['Metric', 'Value'],
+                        ['Total Rides', currentRides.length],
+                        ['Pending Rides', currentRides.filter(r => r.status === 'pending').length],
+                        ['Assigned Rides', currentRides.filter(r => r.status === 'assigned').length],
+                        ['Completed Rides', currentRides.filter(r => r.status === 'completed').length],
+                        ['Cancelled Rides', currentRides.filter(r => r.status === 'cancelled').length],
+                        ['Total Drivers', currentDrivers.length],
+                        ['Active Drivers', currentDrivers.filter(d => d.status === 'active').length],
+                        ['Total Clients', currentClients.length]
+                    ];
+                    
+                    doc.autoTable({
+                        startY: yPosition,
+                        head: [summaryData[0]],
+                        body: summaryData.slice(1),
+                        theme: 'grid',
+                        headStyles: { fillColor: [74, 111, 165] }
+                    });
+                    
+                    yPosition = doc.lastAutoTable.finalY + 20;
+                }
+                
+                updateProgress(50, 'Adding ride details...');
+                
+                // Ride Details
+                if (!sections || sections.includes('rides')) {
+                    doc.setFontSize(16);
+                    doc.text('Ride Details', 20, yPosition);
+                    yPosition += 10;
+                    
+                    const rideData = currentRides.map(ride => [
+                        ride.client || 'Unknown',
+                        ride.pickupLocation || 'Unknown',
+                        ride.destination || 'Unknown',
+                        ride.status || 'Unknown',
+                        ride.assignedDriver || 'Unassigned',
+                        ride.createdAt ? new Date(ride.createdAt).toLocaleDateString() : 'Unknown'
+                    ]);
+                    
+                    doc.autoTable({
+                        startY: yPosition,
+                        head: [['Client', 'Pickup', 'Destination', 'Status', 'Driver', 'Created']],
+                        body: rideData,
+                        theme: 'grid',
+                        headStyles: { fillColor: [74, 111, 165] },
+                        styles: { fontSize: 8 }
+                    });
+                    
+                    yPosition = doc.lastAutoTable.finalY + 20;
+                }
+                
+                updateProgress(80, 'Adding driver performance...');
+                
+                // Driver Performance
+                if (!sections || sections.includes('drivers')) {
+                    doc.setFontSize(16);
+                    doc.text('Driver Performance', 20, yPosition);
+                    yPosition += 10;
+                    
+                    const driverData = currentDrivers.map(driver => [
+                        `${driver.firstName || 'Unknown'} ${driver.lastName || 'Unknown'}`,
+                        driver.status || 'Unknown',
+                        driver.rating || 'N/A',
+                        driver.totalRides || 0,
+                        driver.onTimeRate || 'N/A'
+                    ]);
+                    
+                    doc.autoTable({
+                        startY: yPosition,
+                        head: [['Driver', 'Status', 'Rating', 'Total Rides', 'On-Time Rate']],
+                        body: driverData,
+                        theme: 'grid',
+                        headStyles: { fillColor: [74, 111, 165] }
+                    });
+                    
+                    yPosition = doc.lastAutoTable.finalY + 20;
+                }
+                
+                updateProgress(85, 'Adding client information...');
+                
+                // Client Information
+                if (!sections || sections.includes('clients')) {
+                    doc.setFontSize(16);
+                    doc.text('Client Information', 20, yPosition);
+                    yPosition += 10;
+                    
+                    const clientData = currentClients.map(client => [
+                        `${client.firstName || 'Unknown'} ${client.lastName || 'Unknown'}`,
+                        client.email || '',
+                        client.phone || '',
+                        client.address || '',
+                        client.status || 'Active'
+                    ]);
+                    
+                    doc.autoTable({
+                        startY: yPosition,
+                        head: [['Client', 'Email', 'Phone', 'Address', 'Status']],
+                        body: clientData,
+                        theme: 'grid',
+                        headStyles: { fillColor: [74, 111, 165] }
+                    });
+                }
+                
+                updateProgress(90, 'Finalizing PDF...');
+                
+                // Save the PDF
+                const filename = (customName && typeof customName === 'string') ? `${customName.replace(/[^a-z0-9]/gi, '_')}.pdf` : `tech_savvy_rides_report_${new Date().toISOString().split('T')[0]}.pdf`;
+                doc.save(filename);
+                
+                updateProgress(100, 'PDF exported successfully!');
+                showExportSuccess('PDF');
+                hideExportProgress();
+                
+            } catch (error) {
+                console.error('Error generating PDF:', error);
+                showExportError('PDF', error.message);
+            } finally {
+                // Reset button state
+                button.classList.remove('exporting');
+                button.innerHTML = '<i class="fas fa-file-pdf"></i> PDF';
+                hideExportProgress();
+            }
+        }
+
+        function exportToExcel(customName = null, startDate = null, endDate = null, sections = null) {
+            const button = document.querySelector('[data-export="excel"]');
+            button.classList.add('exporting');
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
+            
+            showExportProgress();
+            
+            // Check if data is available
+            if (!currentRides || !currentDrivers || !currentClients) {
+                throw new Error('Data not available. Please refresh the page and try again.');
+            }
+            
+            try {
+                if (!window.XLSX) {
+                    throw new Error('Excel library not loaded. Please refresh the page and try again.');
+                }
+                const workbook = XLSX.utils.book_new();
+                
+                updateProgress(10, 'Setting up Excel workbook...');
+                
+                // Summary Sheet
+                if (!sections || sections.includes('summary')) {
+                    const summaryData = [
+                        ['Tech Savvy Rides - Summary Report'],
+                        ['Generated:', new Date().toLocaleString()],
+                        [''],
+                        ['Metric', 'Value'],
+                        ['Total Rides', currentRides.length],
+                        ['Pending Rides', currentRides.filter(r => r.status === 'pending').length],
+                        ['Assigned Rides', currentRides.filter(r => r.status === 'assigned').length],
+                        ['Completed Rides', currentRides.filter(r => r.status === 'completed').length],
+                        ['Cancelled Rides', currentRides.filter(r => r.status === 'cancelled').length],
+                        ['Total Drivers', currentDrivers.length],
+                        ['Active Drivers', currentDrivers.filter(d => d.status === 'active').length],
+                        ['Total Clients', currentClients.length]
+                    ];
+                    
+                    const summarySheet = XLSX.utils.aoa_to_sheet(summaryData);
+                    XLSX.utils.book_append_sheet(workbook, summarySheet, 'Summary');
+                }
+                
+                updateProgress(30, 'Adding ride details to Excel...');
+                
+                // Rides Sheet
+                if (!sections || sections.includes('rides')) {
+                    const rideData = [
+                        ['Client', 'Pickup Location', 'Destination', 'Status', 'Driver', 'Created Date', 'Special Instructions']
+                    ];
+                    
+                    currentRides.forEach(ride => {
+                        rideData.push([
+                            ride.client || 'Unknown',
+                            ride.pickupLocation || 'Unknown',
+                            ride.destination || 'Unknown',
+                            ride.status || 'Unknown',
+                            ride.assignedDriver || 'Unassigned',
+                            ride.createdAt ? new Date(ride.createdAt).toLocaleDateString() : 'Unknown',
+                            ride.specialInstructions || ''
+                        ]);
+                    });
+                    
+                    const ridesSheet = XLSX.utils.aoa_to_sheet(rideData);
+                    XLSX.utils.book_append_sheet(workbook, ridesSheet, 'Rides');
+                }
+                
+                updateProgress(60, 'Adding driver performance to Excel...');
+                
+                // Drivers Sheet
+                if (!sections || sections.includes('drivers')) {
+                    const driverData = [
+                        ['Driver Name', 'Status', 'Rating', 'Total Rides', 'On-Time Rate', 'Email', 'Phone']
+                    ];
+                    
+                    currentDrivers.forEach(driver => {
+                        driverData.push([
+                            `${driver.firstName || 'Unknown'} ${driver.lastName || 'Unknown'}`,
+                            driver.status || 'Unknown',
+                            driver.rating || 'N/A',
+                            driver.totalRides || 0,
+                            driver.onTimeRate || 'N/A',
+                            driver.email || '',
+                            driver.phone || ''
+                        ]);
+                    });
+                    
+                    const driversSheet = XLSX.utils.aoa_to_sheet(driverData);
+                    XLSX.utils.book_append_sheet(workbook, driversSheet, 'Drivers');
+                }
+                
+                updateProgress(90, 'Adding client data to Excel...');
+                
+                // Clients Sheet
+                if (!sections || sections.includes('clients')) {
+                    const clientData = [
+                        ['Client Name', 'Email', 'Phone', 'Address', 'Status']
+                    ];
+                    
+                    currentClients.forEach(client => {
+                        clientData.push([
+                            `${client.firstName || 'Unknown'} ${client.lastName || 'Unknown'}`,
+                            client.email || '',
+                            client.phone || '',
+                            client.address || '',
+                            client.status || 'Active'
+                        ]);
+                    });
+                    
+                    const clientsSheet = XLSX.utils.aoa_to_sheet(clientData);
+                    XLSX.utils.book_append_sheet(workbook, clientsSheet, 'Clients');
+                }
+                
+                updateProgress(100, 'Excel file generated successfully!');
+                
+                // Save the Excel file
+                const filename = (customName && typeof customName === 'string') ? `${customName.replace(/[^a-z0-9]/gi, '_')}.xlsx` : `tech_savvy_rides_report_${new Date().toISOString().split('T')[0]}.xlsx`;
+                XLSX.writeFile(workbook, filename);
+                
+                showExportSuccess('Excel');
+                hideExportProgress();
+                
+            } catch (error) {
+                console.error('Error generating Excel:', error);
+                showExportError('Excel', error.message);
+            } finally {
+                // Reset button state
+                button.classList.remove('exporting');
+                button.innerHTML = '<i class="fas fa-file-excel"></i> Excel';
+                hideExportProgress();
+            }
+        }
+
+        function exportToCSV(customName = null, startDate = null, endDate = null, sections = null) {
+            const button = document.querySelector('[data-export="csv"]');
+            button.classList.add('exporting');
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
+            
+            showExportProgress();
+            
+            // Check if data is available
+            if (!currentRides || !currentDrivers || !currentClients) {
+                throw new Error('Data not available. Please refresh the page and try again.');
+            }
+            
+            try {
+                let csvContent = '';
+                
+                updateProgress(5, 'Preparing CSV header...');
+                
+                // Add header
+                csvContent += 'Tech Savvy Rides Report\n';
+                csvContent += `Generated: ${new Date().toLocaleString()}\n`;
+                if (startDate && endDate) {
+                    csvContent += `Period: ${startDate} to ${endDate}\n`;
+                }
+                csvContent += '\n';
+                
+                updateProgress(15, 'Adding summary statistics to CSV...');
+                
+                // Summary Section
+                if (!sections || sections.includes('summary')) {
+                    csvContent += 'Summary Statistics\n';
+                    csvContent += 'Metric,Value\n';
+                    csvContent += `Total Rides,${currentRides.length}\n`;
+                    csvContent += `Pending Rides,${currentRides.filter(r => r.status === 'pending').length}\n`;
+                    csvContent += `Assigned Rides,${currentRides.filter(r => r.status === 'assigned').length}\n`;
+                    csvContent += `Completed Rides,${currentRides.filter(r => r.status === 'completed').length}\n`;
+                    csvContent += `Cancelled Rides,${currentRides.filter(r => r.status === 'cancelled').length}\n`;
+                    csvContent += `Total Drivers,${currentDrivers.length}\n`;
+                    csvContent += `Active Drivers,${currentDrivers.filter(d => d.status === 'active').length}\n`;
+                    csvContent += `Total Clients,${currentClients.length}\n\n`;
+                }
+                
+                updateProgress(40, 'Adding ride details to CSV...');
+                
+                // Rides Section
+                if (!sections || sections.includes('rides')) {
+                    csvContent += 'Ride Details\n';
+                    csvContent += 'Client,Pickup Location,Destination,Status,Driver,Created Date,Special Instructions\n';
+                    
+                    currentRides.forEach(ride => {
+                        const row = [
+                            ride.client || 'Unknown',
+                            ride.pickupLocation || 'Unknown',
+                            ride.destination || 'Unknown',
+                            ride.status || 'Unknown',
+                            ride.assignedDriver || 'Unassigned',
+                            ride.createdAt ? new Date(ride.createdAt).toLocaleDateString() : 'Unknown',
+                            (ride.specialInstructions || '').replace(/"/g, '""') // Escape quotes
+                        ];
+                        csvContent += row.map(field => `"${field}"`).join(',') + '\n';
+                    });
+                    csvContent += '\n';
+                }
+                
+                updateProgress(70, 'Adding driver performance to CSV...');
+                
+                // Drivers Section
+                if (!sections || sections.includes('drivers')) {
+                    csvContent += 'Driver Performance\n';
+                    csvContent += 'Driver Name,Status,Rating,Total Rides,On-Time Rate,Email,Phone\n';
+                    
+                    currentDrivers.forEach(driver => {
+                        const row = [
+                            `${driver.firstName || 'Unknown'} ${driver.lastName || 'Unknown'}`,
+                            driver.status || 'Unknown',
+                            driver.rating || 'N/A',
+                            driver.totalRides || 0,
+                            driver.onTimeRate || 'N/A',
+                            driver.email || '',
+                            driver.phone || ''
+                        ];
+                        csvContent += row.map(field => `"${field}"`).join(',') + '\n';
+                    });
+                    csvContent += '\n';
+                }
+                
+                updateProgress(85, 'Adding client data to CSV...');
+                
+                // Clients Section
+                if (!sections || sections.includes('clients')) {
+                    csvContent += 'Client Information\n';
+                    csvContent += 'Client Name,Email,Phone,Address,Status\n';
+                    
+                    currentClients.forEach(client => {
+                        const row = [
+                            `${client.firstName || 'Unknown'} ${client.lastName || 'Unknown'}`,
+                            client.email || '',
+                            client.phone || '',
+                            client.address || '',
+                            client.status || 'Active'
+                        ];
+                        csvContent += row.map(field => `"${field}"`).join(',') + '\n';
+                    });
+                    csvContent += '\n';
+                }
+                
+                updateProgress(95, 'Finalizing CSV...');
+                
+                // Create and download CSV file
+                const filename = (customName && typeof customName === 'string') ? `${customName.replace(/[^a-z0-9]/gi, '_')}.csv` : `tech_savvy_rides_report_${new Date().toISOString().split('T')[0]}.csv`;
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement('a');
+                
+                if (link.download !== undefined) {
+                    const url = URL.createObjectURL(blob);
+                    link.setAttribute('href', url);
+                    link.setAttribute('download', filename);
+                    link.style.visibility = 'hidden';
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                }
+                
+                updateProgress(100, 'CSV file generated successfully!');
+                showExportSuccess('CSV');
+                hideExportProgress();
+                
+            } catch (error) {
+                console.error('Error generating CSV:', error);
+                showExportError('CSV', error.message);
+            } finally {
+                // Reset button state
+                button.classList.remove('exporting');
+                button.innerHTML = '<i class="fas fa-file-csv"></i> CSV';
+                hideExportProgress();
+            }
+        }
+
+        function showExportSuccess(format) {
+            // Create success notification
+            const notification = document.createElement('div');
+            notification.className = 'export-success-notification';
+            notification.innerHTML = `
+                <i class="fas fa-check-circle"></i>
+                <span>${format} file exported successfully!</span>
+                <button class="notification-close">&times;</button>
+            `;
+            
+            // Add to page
+            document.body.appendChild(notification);
+            
+            // Auto-remove after 3 seconds
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+            
+            // Close button functionality
+            notification.querySelector('.notification-close').addEventListener('click', () => {
+                notification.remove();
+            });
+        }
+
+        function showExportError(format, errorMessage) {
+            // Create error notification
+            const notification = document.createElement('div');
+            notification.className = 'export-error-notification';
+            notification.innerHTML = `
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>Error generating ${format} file: ${errorMessage}</span>
+                <button class="notification-close">&times;</button>
+            `;
+            
+            // Add to page
+            document.body.appendChild(notification);
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                notification.remove();
+            }, 5000);
+            
+            // Close button functionality
+            notification.querySelector('.notification-close').addEventListener('click', () => {
+                notification.remove();
+            });
+        }
+
+        // Progress tracking functions
+        function showExportProgress() {
+            const progressBar = document.getElementById('export-progress');
+            progressBar.style.display = 'block';
+            updateProgress(0, 'Preparing export...');
+        }
+
+        function hideExportProgress() {
+            const progressBar = document.getElementById('export-progress');
+            progressBar.style.display = 'none';
+        }
+
+        function updateProgress(percentage, text) {
+            document.getElementById('progress-fill').style.width = percentage + '%';
+            document.getElementById('progress-percentage').textContent = percentage + '%';
+            document.getElementById('progress-text').textContent = text;
+            
+            if (percentage === 100) {
+                document.getElementById('progress-fill').classList.add('complete');
+                setTimeout(() => {
+                    hideExportProgress();
+                }, 1000);
+            }
+        }
+
+        // Data Loading Functions
+        async function loadReportData() {
+            try {
+                // Load all rides
+                const ridesResponse = await fetch(`${API_BASE_URL}/rides`);
+                const newRides = await ridesResponse.json();
+                
+                // Check for new rides
+                const newRideCount = newRides.length - currentRides.length;
+                if (newRideCount > 0 && currentRides.length > 0) {
+                    showNewRideNotification(newRideCount);
+                }
+                
+                currentRides = newRides;
+                
+                // Load clients
+                const clientsResponse = await fetch(`${API_BASE_URL}/clients`);
+                currentClients = await clientsResponse.json();
+                
+                // Load drivers
+                const driversResponse = await fetch(`${API_BASE_URL}/drivers`);
+                currentDrivers = await driversResponse.json();
+                
+                // Update all report displays
+                updateReportCards();
+                updateSummarySection();
+                updateRecentRideActivity();
+                
+                console.log('Report data loaded successfully');
+            } catch (error) {
+                console.error('Error loading report data:', error);
+                // Show fallback data if API is not available
+                loadFallbackData();
+            }
+        }
+
+        function showNewRideNotification(count) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = 'new-ride-notification';
+            notification.innerHTML = `
+                <i class="fas fa-bell"></i>
+                <span>${count} new ride${count > 1 ? 's' : ''} detected!</span>
+                <button class="notification-close">&times;</button>
+            `;
+            
+            // Add to page
+            document.body.appendChild(notification);
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                notification.remove();
+            }, 5000);
+            
+            // Close button functionality
+            notification.querySelector('.notification-close').addEventListener('click', () => {
+                notification.remove();
+            });
+        }
+
+        function loadFallbackData() {
+            // Fallback data when API is not available
+            currentRides = [
+                { _id: '1', client: 'Margaret Johnson', status: 'pending', pickupLocation: '123 Oak St', destination: 'Medical Center', createdAt: new Date() },
+                { _id: '2', client: 'Robert Smith', status: 'pending', pickupLocation: '456 Pine Ave', destination: 'Community Center', createdAt: new Date() },
+                { _id: '3', client: 'Eleanor Davis', status: 'assigned', assignedDriver: 'John Williams', pickupLocation: '789 Maple Dr', destination: 'Grocery Store', createdAt: new Date() },
+                { _id: '4', client: 'James Wilson', status: 'assigned', assignedDriver: 'Michael Brown', pickupLocation: '101 Elm St', destination: 'Senior Center', createdAt: new Date() },
+                { _id: '5', client: 'Emma Thompson', status: 'assigned', assignedDriver: 'Sarah Jones', pickupLocation: '202 Cedar Ln', destination: 'Pharmacy', createdAt: new Date() }
+            ];
+            
+            currentClients = [
+                { _id: '1', firstName: 'Margaret', lastName: 'Johnson' },
+                { _id: '2', firstName: 'Robert', lastName: 'Smith' },
+                { _id: '3', firstName: 'Eleanor', lastName: 'Davis' },
+                { _id: '4', firstName: 'James', lastName: 'Wilson' },
+                { _id: '5', firstName: 'Emma', lastName: 'Thompson' }
+            ];
+            
+            currentDrivers = [
+                { _id: '1', firstName: 'Michael', lastName: 'Brown', status: 'active' },
+                { _id: '2', firstName: 'Sarah', lastName: 'Jones', status: 'active' },
+                { _id: '3', firstName: 'John', lastName: 'Williams', status: 'active' },
+                { _id: '4', firstName: 'Lisa', lastName: 'Garcia', status: 'active' },
+                { _id: '5', firstName: 'David', lastName: 'Lee', status: 'inactive' }
+            ];
+            
+            updateReportCards();
+            updateSummarySection();
+            updateRecentRideActivity();
+        }
+
+        // Auto-update functionality
+        function startAutoUpdate() {
+            // Update reports every 30 seconds
+            reportUpdateInterval = setInterval(async () => {
+                console.log('Auto-updating report data...');
+                showUpdateIndicator();
+                await loadReportData();
+                updateLastUpdateTime();
+                hideUpdateIndicator();
+            }, 30000);
+        }
+
+        function updateLastUpdateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-US', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            document.getElementById('last-update').textContent = `Last updated: ${timeString}`;
+        }
+
+        function showUpdateIndicator() {
+            const indicator = document.getElementById('update-indicator');
+            indicator.classList.add('updating');
+        }
+
+        function hideUpdateIndicator() {
+            const indicator = document.getElementById('update-indicator');
+            indicator.classList.remove('updating');
+        }
+
+        function stopAutoUpdate() {
+            if (reportUpdateInterval) {
+                clearInterval(reportUpdateInterval);
+                reportUpdateInterval = null;
+            }
+        }
+
+        // Update report data when filters change
+        document.getElementById('report-period').addEventListener('change', updateReportData);
+        document.getElementById('report-type').addEventListener('change', updateReportData);
+        document.getElementById('report-client').addEventListener('change', updateReportData);
+        document.getElementById('report-driver').addEventListener('change', updateReportData);
+
+        function updateReportData() {
+            const period = document.getElementById('report-period').value;
+            const type = document.getElementById('report-type').value;
+            const client = document.getElementById('report-client').value;
+            const driver = document.getElementById('report-driver').value;
+            
+            // Filter data based on selections
+            const filteredRides = filterRidesByCriteria(currentRides, period, client, driver);
+            
+            // Update displays with filtered data
+            updateReportCards(filteredRides);
+            updateSummarySection(filteredRides);
+            updateRecentRideActivity(filteredRides);
+            
+            console.log('Report data updated with filters:', {
+                period,
+                type,
+                client,
+                driver,
+                filteredRidesCount: filteredRides.length
+            });
+        }
+    </script>
+</body>
+</html>
